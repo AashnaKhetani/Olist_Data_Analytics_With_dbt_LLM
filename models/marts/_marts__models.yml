@@ -1,0 +1,104 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "Customer dimension at order-customer grain enriched with coordinates and person-level LTV metrics."
+    columns:
+      - name: customer_id
+        description: "Primary key joining N:1 from fact tables."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: "Person-level identifier across repeat orders."
+        data_tests:
+          - not_null
+
+  - name: dim_products
+    description: "Product dimension with standardized English/Portuguese categories and package volume."
+    columns:
+      - name: product_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: product_category_name_pt
+        data_tests:
+          - not_null
+      - name: product_category_name_en
+        data_tests:
+          - not_null
+
+  - name: dim_sellers
+    description: "Merchant dimension enriched with zip-code centroid coordinates."
+    columns:
+      - name: seller_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_orders
+    description: "Core order-header fact table (1 row per order_id) with SLA, revenue, payment, and review metrics."
+    columns:
+      - name: order_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Foreign key to dim_customers."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: order_status
+        data_tests:
+          - not_null
+      - name: review_score
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+  - name: fct_order_items
+    description: "Line-item fact table (grain: order_id + order_item_id) for product, seller, and shipping analytics."
+    columns:
+      - name: order_id
+        description: "Degenerate order dimension and foreign key to fct_orders."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: order_item_id
+        description: "Line sequence within the order."
+        data_tests:
+          - not_null
+      - name: product_id
+        description: "Foreign key to dim_products."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: seller_id
+        description: "Foreign key to dim_sellers."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
+      - name: customer_id
+        description: "Foreign key to dim_customers."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id

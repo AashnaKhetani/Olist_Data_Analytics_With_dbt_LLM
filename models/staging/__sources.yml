@@ -1,0 +1,46 @@
+version: 2
+
+sources:
+  - name: olist
+    description: "Raw Olist e-commerce CSV files from Kaggle"
+    tables:
+      - name: customers
+        description: "Customer location and ID data"
+        meta:
+          external_location: "raw_data/olist_customers_dataset.csv"
+          
+      - name: orders
+        description: "Order timestamps and status"
+        meta:
+          external_location: "raw_data/olist_orders_dataset.csv"
+
+      - name: order_items
+        description: "Line items purchased within each order, including price and freight value"
+        meta:
+          external_location: "raw_data/olist_order_items_dataset.csv"
+
+      - name: order_payments
+        description: "Payment methods, installments, and amounts per order"
+        meta:
+          external_location: "raw_data/olist_order_payments_dataset.csv"
+
+      - name: order_reviews
+        description: "Customer review scores, comments, and timestamps per order"
+        meta:
+          external_location: "raw_data/olist_order_reviews_dataset.csv"
+
+      - name: products
+        description: "Product catalog attributes, categories, and physical dimensions"
+        meta:
+          external_location: "raw_data/olist_products_dataset.csv"
+
+      - name: sellers
+        description: "Seller IDs and location data"
+        meta:
+          external_location: "raw_data/olist_sellers_dataset.csv"
+
+      - name: geolocation
+        description: "Brazilian zip code prefixes with latitude, longitude, city, and state"
+        meta:
+          external_location: "raw_data/olist_geolocation_dataset.csv"
+

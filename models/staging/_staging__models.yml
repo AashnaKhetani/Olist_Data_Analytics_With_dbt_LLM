@@ -1,0 +1,144 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "1:1 cleaned customer records with standardized zip prefixes, cities, and states."
+    columns:
+      - name: customer_id
+        description: "Primary key (per-order customer identifier)."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: "Natural identifier linking repeat purchases to the same individual."
+        data_tests:
+          - not_null
+
+  - name: stg_geolocation
+    description: "Cleaned raw GPS coordinate pings by Brazilian zip code prefix (many rows per zip)."
+    columns:
+      - name: geolocation_zip_code_prefix
+        description: "5-digit Brazilian postal prefix."
+        data_tests:
+          - not_null
+
+  - name: stg_orders
+    description: "1:1 cleaned order headers with all timestamps standardized to UTC."
+    columns:
+      - name: order_id
+        description: "Primary key for orders."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Foreign key to stg_customers."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: order_status
+        description: "Normalized order fulfillment status."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - delivered
+                  - shipped
+                  - canceled
+                  - unavailable
+                  - invoiced
+                  - processing
+                  - created
+                  - approved
+
+  - name: stg_order_items
+    description: "1:1 cleaned order line items (composite grain: order_id + order_item_id)."
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: order_item_id
+        data_tests:
+          - not_null
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_sellers')
+                field: seller_id
+
+  - name: stg_order_payments
+    description: "1:1 cleaned payment transactions per order (composite grain: order_id + payment_sequential)."
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: payment_sequential
+        data_tests:
+          - not_null
+      - name: payment_type
+        description: "Normalized payment method; 'not_defined' rows are standardized to NULL."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - credit_card
+                  - boleto
+                  - voucher
+                  - debit_card
+
+  - name: stg_order_reviews
+    description: "1:1 cleaned customer satisfaction surveys with original Portuguese text preserved."
+    columns:
+      - name: review_id
+        description: "Survey identifier (not strictly unique in raw Olist when a survey spans multiple orders)."
+        data_tests:
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: review_score
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+  - name: stg_products
+    description: "1:1 cleaned product catalog."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_sellers
+    description: "1:1 cleaned merchant directory."
+    columns:
+      - name: seller_id
+        data_tests:
+          - unique
+          - not_null

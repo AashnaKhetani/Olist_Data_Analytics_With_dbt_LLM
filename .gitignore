@@ -1,0 +1,18 @@
+# dbt artifacts & packages
+dbt_packages/
+dbt_internal_packages/
+logs/
+target/
+
+# Local database & raw source data
+*.duckdb
+*.duckdb.wal
+raw_data/
+
+# Python, environment & OS files
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.vscode/

@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: int_geolocation_deduped
+    description: "Deduplicated zip code lookup (1 row per zip prefix) using modal city/state and centroid coordinates."
+    columns:
+      - name: geolocation_zip_code_prefix
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_order_items_aggregated
+    description: "Line-item metrics rolled up to 1 row per order_id."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_order_payments_aggregated
+    description: "Payment transactions rolled up to 1 row per order_id."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_order_reviews_deduped
+    description: "Deduplicated reviews keeping the latest survey per order_id."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: review_id
+        data_tests:
+          - not_null
+
+  - name: int_customer_metrics
+    description: "Person-level order frequency and LTV metrics aggregated to 1 row per customer_unique_id."
+    columns:
+      - name: customer_unique_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_order_items_enriched
+    description: "Line-item grain enriched with order headers and Haversine seller-to-customer distance (km)."
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+      - name: order_item_id
+        data_tests:
+          - not_null
